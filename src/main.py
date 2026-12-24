@@ -1,6 +1,8 @@
+import logging
 import uuid
 
 from fastapi import FastAPI, UploadFile, HTTPException
+from google.genai import errors
 from typing import Annotated
 
 from reargs_engine.reargs_engine import ReargsEngine
@@ -10,6 +12,9 @@ from chroma_db.chroma_db import generate_collection, delete_collection, get_quer
 from lib.markdown_processor import markdown_processor
 from lib.pdf_processor import pdf_processor
 from lib.models import ClusterResponse, LLMRequest, LLMResponse, ChromaData
+
+# writes errors to the container logs
+logger = logging.getLogger(__name__)
 
 # fast api server
 app = FastAPI()
@@ -114,7 +119,16 @@ def post_similarities_llm(id: str, clusters: LLMRequest) -> LLMResponse:
     # get clusters into the ReargsLLM
     reargs_llm.get_clusters(clusters.model_dump().get("clusters"))
     # generate content
-    reargs_llm.generate_content()
+    try:
+        reargs_llm.generate_content()
+    except errors.APIError as error:
+        # keep the real gemini error in the logs, the caller only sees the short message
+        logger.exception("Gemini request failed")
+        # temporary problem (rate limit or gemini server error) -> the caller can try again
+        if error.code == 429 or error.code >= 500:
+            raise HTTPException(status_code=503, detail="The LLM service is busy, please try again later.") from error
+        # anything else (bad key, retired model) needs a fix on our side, retrying won't help
+        raise HTTPException(status_code=502, detail="The LLM service rejected the request.") from error
     # return the structured llm response
     clusters = reargs_llm.get_response()
     return {

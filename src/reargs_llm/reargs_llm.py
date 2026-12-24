@@ -13,7 +13,14 @@ from .prompt_template import PROMPT_TEMPLATE
 # load the api key from .env file
 load_dotenv()
 api_key = os.environ.get("GEMINI_API_KEY")
-client = genai.Client(api_key=api_key)
+# gemini sometimes returns temporary errors (503 overloaded, 429 rate limit), the sdk does not retry by default
+# 4 attempts = first try + 3 retries, waiting longer each time (about 1s, 2s, 4s) so callers don't wait too long
+client = genai.Client(
+    api_key=api_key,
+    http_options=types.HttpOptions(
+        retry_options=types.HttpRetryOptions(attempts=4)
+    ),
+)
 
 # takes clusters from the server, check reargs_engine to see implementation
 class ReargsLLM:
