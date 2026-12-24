@@ -31,7 +31,8 @@ class ReargsLLM:
         self.clusters = clusters
 
     # generate content with genai
-    def generate_content(self, model="gemini-2.5-flash"):
+    # gemini-2.5-flash was retired by Google (404 NOT_FOUND), this is the replacement its error message recommends
+    def generate_content(self, model="gemini-3.5-flash-lite"):
         # loop over the clusters
         for i in range(len(self.clusters)):
             # convert cluster into json before passing it to the prompt

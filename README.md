@@ -12,6 +12,14 @@ pinned: false
 
 ReArgs is a semantic document analysis API that helps writers identify patterns and redundancies in their writing using AI.
 
+## Live Demo
+
+- App: https://mhmtcgrkc-reargs.hf.space
+- Interactive docs (Swagger UI): https://mhmtcgrkc-reargs.hf.space/docs
+- Hugging Face Space: https://huggingface.co/spaces/mhmtcgrkc/reargs
+
+> **Note:** All ChromaDB routes (save, query and delete) are currently invalid and should not be used, because Chroma Cloud is being shut down. They are marked with ⚠️ below.
+
 ## Features
 
 - File upload and processing (.txt, .md, .pdf)
@@ -36,9 +44,9 @@ ReArgs is a semantic document analysis API that helps writers identify patterns 
 | Method | Endpoint                                              | Description                                                  | Request                                      | Response                          |
 |--------|-------------------------------------------------------|--------------------------------------------------------------|----------------------------------------------|-----------------------------------|
 | POST   | /similarities/                                        | Upload document and return clusters                          | UploadFile (txt/md/pdf)                      | ClusterResponse (id + clusters)   |
-| POST   | /similarities/save/                                   | Save clusters to a new Chroma collection                     | JSON: ChromaData (id, data)                  | Success message                   |
-| GET    | /similarities/{collection_name}/{query}/{limit}       | Search similar items in a collection                         | Path: collection_name, query, limit          | Documents + metadata              |
-| DELETE | /similarities/delete/{collection_name}                | Delete a Chroma collection                                   | Path: collection_name                        | Success message                   |
+| POST   | /similarities/save/                                   | ⚠️ **Invalid** - Save clusters to a new Chroma collection                     | JSON: ChromaData (id, data)                  | Success message                   |
+| GET    | /similarities/{collection_name}/{query}/{limit}       | ⚠️ **Invalid** - Search similar items in a collection                         | Path: collection_name, query, limit          | Documents + metadata              |
+| DELETE | /similarities/delete/{collection_name}                | ⚠️ **Invalid** - Delete a Chroma collection                                   | Path: collection_name                        | Success message                   |
 | POST   | /similarities/llm/{id}                                | Generate LLM content/response from selected clusters         | Path: id<br>Body: LLMRequest (clusters)      | LLMResponse (processed clusters)  |
 
 ## Installation & Running
@@ -126,13 +134,13 @@ Manifests live under `k8s/` (namespace, deployment, service, ingress) and are as
 curl -X POST "http://localhost:8000/similarities/" -F "file=@report.md"
 ```
 
-- Save clusters to Chroma 
+- Save clusters to Chroma (⚠️ currently invalid)
 
 ``` shell
 curl -X POST "http://localhost:8000/similarities/save/" -H "Content-Type: application/json" -d '{"id": "doc-abc123", "data": [...]}'
 ```
 															   
-- Query similar content 
+- Query similar content (⚠️ currently invalid)
 
 ``` shell
 curl "http://localhost:8000/similarities/doc-abc123/what%20is%20the%20main%20goal/5"
@@ -144,7 +152,7 @@ curl "http://localhost:8000/similarities/doc-abc123/what%20is%20the%20main%20goa
 curl -X POST "http://localhost:8000/similarities/llm/doc-abc123" -H "Content-Type: application/json" -d '{"clusters": [...]}'
 ```
 															   
-- Delete collection 
+- Delete collection (⚠️ currently invalid)
 
 ``` shell
 curl -X DELETE "http://localhost:8000/similarities/delete/doc-abc123"
